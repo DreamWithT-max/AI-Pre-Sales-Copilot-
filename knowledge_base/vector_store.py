@@ -1,6 +1,7 @@
 import os
 import re
 import logging
+import shutil
 from typing import List
 from langchain_community.vectorstores import FAISS
 from langchain_core.documents import Document
@@ -80,3 +81,18 @@ def load_vector_store(store_name: str = "default"):
     if not os.path.exists(os.path.join(path, "index.faiss")):
         return None
     return FAISS.load_local(path, real_embeddings, allow_dangerous_deserialization=True)
+
+def list_stores():
+    """列出 VECTOR_STORE_DIR 下所有子目录名（即已构建的知识库）"""
+    if not os.path.exists(VECTOR_STORE_DIR):
+        return []
+    return [d for d in os.listdir(VECTOR_STORE_DIR)
+            if os.path.isdir(os.path.join(VECTOR_STORE_DIR, d))]
+
+def delete_store(store_name: str):
+    """删除指定名称的知识库文件夹"""
+    store_path = os.path.join(VECTOR_STORE_DIR, store_name)
+    if os.path.exists(store_path):
+        shutil.rmtree(store_path)
+        return True
+    return False
