@@ -60,9 +60,8 @@ def create_vector_store(documents: List[Document], store_name: str = "default"):
     metas = [d.metadata for d in cleaned]
     logger.info(f"生成 {len(texts)} 个片段的向量...")
     embeddings = get_embeddings_batch(texts)
-    # 占位 embedding 对象，不会被调用（因为我们已经提供了向量）
-    from langchain_openai import OpenAIEmbeddings
-    dummy = OpenAIEmbeddings(model="text-embedding-ada-002")
+    # 使用与查询时相同的 ZhipuEmbeddings 作为占位，确保向量维度一致
+    dummy = ZhipuEmbeddings(api_key=OPENAI_API_KEY, model=EMBEDDING_MODEL)
     vs = FAISS.from_embeddings(
         text_embeddings=list(zip(texts, embeddings)),
         embedding=dummy,
