@@ -43,26 +43,27 @@ def judge_satisfy(requirement, docs):
         # 如果彻底解析失败，把整段文本当作证据
         return "未判定", raw
 
-def generate_matrix(requirements):
+def generate_matrix(requirements, store_name="product"):
     """
     输入：需求列表，每个元素是字符串
+    参数：
+        requirements: 需求列表
+        store_name:  知识库名称，默认 "product"
     输出：列表 of 字典，每个字典包含字段：
+        - 序号
         - 需求描述
         - 满足状态（满足/部分满足/不满足）
         - 证据及页码
-        - 检索到的片段（可选，用于展示）
     """
     matrix = []
     for idx, req in enumerate(requirements, 1):
         # 检索知识库，获取相关文档片段（使用 k=3，可以根据需要调整）
-        docs = retrieve(req, store_name="product", k=3)
+        docs = retrieve(req, store_name=store_name, k=3)
         status, evidence = judge_satisfy(req, docs)
         matrix.append({
             "序号": idx,
             "需求描述": req,
             "满足状态": status,
             "证据及页码": evidence,
-            # 可选：展示检索到的片段预览（方便调试）
-            # "检索片段预览": "\n".join([d.page_content[:100] for d in docs[:2]])
         })
     return matrix
